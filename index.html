@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCare Hospital Management</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f7fb;color:#1e293b}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#102a43;color:white;padding:25px 15px;flex-shrink:0}
+.logo{font-size:22px;font-weight:bold;margin:0 10px 35px}
+.logo span{color:#38bdf8}
+.nav-btn{display:block;width:100%;padding:14px;margin-bottom:8px;border:0;border-radius:9px;background:transparent;color:#cbd5e1;text-align:left;font-size:15px;cursor:pointer}
+.nav-btn:hover,.nav-btn.active{background:#1e496b;color:white}
+.main{flex:1;min-width:0;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.topbar h1{font-size:26px}
+.topbar p{color:#64748b;margin-top:6px}
+button.primary{background:#087ea4;color:white;border:0;padding:12px 17px;border-radius:8px;cursor:pointer;font-weight:bold}
+button.primary:hover{background:#066582}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:18px;margin-bottom:25px}
+.stat-card,.panel{background:white;border-radius:13px;padding:20px;box-shadow:0 3px 15px #0f172a08}
+.stat-card p{color:#64748b;font-size:14px}
+.stat-card h2{font-size:29px;margin:12px 0 5px}
+.stat-card small{color:#64748b}
+.blue{border-top:4px solid #0ea5e9}
+.green{border-top:4px solid #10b981}
+.orange{border-top:4px solid #f59e0b}
+.red{border-top:4px solid #ef4444}
+.section-title{font-size:20px;margin:25px 0 15px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel h3{margin-bottom:17px}
+.department-card{margin-bottom:17px}
+.department-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;border-radius:20px}
+.low{background:#10b981}
+.medium{background:#f59e0b}
+.high{background:#ef4444}
+.bed-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #e2e8f0}
+.bed-row:last-child{border-bottom:none}
+.bed-number{font-size:20px;font-weight:bold}
+.available{color:#059669;font-weight:bold}
+.occupied{color:#64748b;font-size:13px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:white;min-width:650px}
+th,td{padding:14px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{color:#64748b;background:#f8fafc}
+tr.patient-row{cursor:pointer}
+tr.patient-row:hover{background:#f0f9ff}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;background:#e0f2fe;color:#0369a1}
+.green-badge{background:#dcfce7;color:#15803d}
+.orange-badge{background:#fef3c7;color:#b45309}
+.red-badge{background:#fee2e2;color:#b91c1c}
+.search{width:100%;max-width:350px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:18px;outline:none}
+.doctor-card{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #e2e8f0}
+.doctor-card:last-child{border-bottom:none}
+.avatar{width:45px;height:45px;border-radius:50%;background:#e0f2fe;color:#0369a1;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.doctor-info{flex:1}
+.doctor-info p{color:#64748b;font-size:13px;margin-top:5px}
+.time{font-size:13px;font-weight:bold;color:#0369a1;text-align:right}
+.modal{display:none;position:fixed;inset:0;background:#0f172a99;z-index:100;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;width:100%;max-width:650px;max-height:90vh;overflow-y:auto;border-radius:14px;padding:25px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{border:0;background:#e2e8f0;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;font-size:13px;color:#475569;margin-bottom:7px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px}
+.form-group textarea{resize:vertical}
+.full{grid-column:1/-1}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.detail-item{background:#f8fafc;padding:13px;border-radius:8px}
+.detail-item small{color:#64748b;display:block;margin-bottom:6px}
+.hidden{display:none!important}
+footer{color:#94a3b8;font-size:12px;margin-top:30px;text-align:center}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+@media(max-width:700px){
+.app{display:block}
+.sidebar{width:100%;padding:15px}
+.logo{margin:0 10px 15px}
+.nav-btn{display:inline-block;width:auto;padding:10px;margin:3px}
+.main{padding:15px}
+.stats{gap:10px}
+.stat-card{padding:15px}
+.stat-card h2{font-size:24px}
+.form-grid,.detail-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+<div class="logo">Smart<span>Care</span></div>
+<button class="nav-btn active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+<button class="nav-btn" onclick="showPage('patients',this)">♙ Patients</button>
+<button class="nav-btn" onclick="showPage('appointments',this)">▣ Appointments</button>
+<button class="nav-btn" onclick="showPage('departments',this)">✚ Departments</button>
+<button class="nav-btn" onclick="showPage('beds',this)">▤ Bed Availability</button>
+<button class="nav-btn" onclick="showPage('doctors',this)">⚕ Doctors & OPD</button>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+<div>
+<h1 id="pageTitle">Hospital Dashboard</h1>
+<p id="currentDate"></p>
+</div>
+<button class="primary" onclick="openAppointmentModal()">+ Book Appointment</button>
+</div>
+
+<section id="dashboard" class="page">
+
+<div class="stats">
+<div class="stat-card blue"><p>Total Patients</p><h2 id="totalPatients">50</h2><small>Registered patients</small></div>
+<div class="stat-card green"><p>Appointments</p><h2 id="totalAppointments">34</h2><small>Scheduled visits</small></div>
+<div class="stat-card orange"><p>Available Beds</p><h2 id="totalAvailableBeds">0</h2><small>Across all wards</small></div>
+<div class="stat-card red"><p>Waiting Patients</p><h2 id="totalWaiting">0</h2><small>Across departments</small></div>
+</div>
+
+<div class="grid-2">
+<div class="panel">
+<h3>Department Crowd</h3>
+<div id="dashboardDepartments"></div>
+<button class="primary" onclick="showPage('departments')">View Departments</button>
+</div>
+
+<div class="panel">
+<h3>Bed Availability</h3>
+<div id="dashboardBeds"></div>
+<button class="primary" onclick="showPage('beds')">View Beds</button>
+</div>
+</div>
+
+<h2 class="section-title">Doctor OPD Sitting Time</h2>
+<div class="panel">
+<div id="dashboardDoctors"></div>
+<button class="primary" onclick="showPage('doctors')">View Doctor Schedule</button>
+</div>
+
+<h2 class="section-title">Recent Patients</h2>
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Patient ID</th><th>Name</th><th>Department</th><th>Age</th><th>Status</th></tr></thead>
+<tbody id="recentPatients"></tbody>
+</table>
+</div>
+</section>
+
+<section id="patients" class="page hidden">
+<input class="search" id="patientSearch" placeholder="Search patient name or ID..." oninput="renderPatients()">
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Department</th><th>Phone</th></tr></thead>
+<tbody id="patientsTable"></tbody>
+</table>
+</div>
+<p style="margin-top:12px;color:#64748b;font-size:13px">Click any patient row to view complete patient details.</p>
+</section>
+
+<section id="appointments" class="page hidden">
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Appointment ID</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+<tbody id="appointmentsTable"></tbody>
+</table>
+</div>
+</section>
+
+<section id="departments" class="page hidden">
+<div class="stats">
+<div class="stat-card blue"><p>Total Departments</p><h2 id="departmentCount">0</h2></div>
+<div class="stat-card orange"><p>Patients Waiting</p><h2 id="departmentWaiting">0</h2></div>
+<div class="stat-card red"><p>High Crowd</p><h2 id="highCrowdCount">0</h2></div>
+<div class="stat-card green"><p>Low Crowd</p><h2 id="lowCrowdCount">0</h2></div>
+</div>
+<div class="panel"><h3>Department Crowd Monitor</h3><div id="allDepartments"></div></div>
+</section>
+
+<section id="beds" class="page hidden">
+<div class="stats">
+<div class="stat-card blue"><p>Total Beds</p><h2 id="bedTotal">0</h2></div>
+<div class="stat-card red"><p>Occupied Beds</p><h2 id="bedOccupied">0</h2></div>
+<div class="stat-card green"><p>Available Beds</p><h2 id="bedAvailable">0</h2></div>
+<div class="stat-card orange"><p>Occupancy</p><h2 id="bedOccupancy">0%</h2></div>
+</div>
+<div class="panel"><h3>Ward-wise Bed Availability</h3><div id="allBeds"></div></div>
+</section>
+
+<section id="doctors" class="page hidden">
+<div class="panel">
+<h3>Doctor OPD Schedule & Sitting Time</h3>
+<p style="color:#64748b;font-size:13px;margin-bottom:15px">Sample hospital OPD timings.</p>
+<div id="allDoctors"></div>
+</div>
+</section>
+
+<footer>SmartCare Hospital Management System | College Project Demo</footer>
+</main>
+</div>
+
+<!-- APPOINTMENT MODAL -->
+<div class="modal" id="appointmentModal">
+<div class="modal-box">
+<div class="modal-header"><h2>Book Appointment</h2><button class="close" onclick="closeModal('appointmentModal')">×</button></div>
+
+<form id="appointmentForm">
+<div class="form-grid">
+
+<div class="form-group"><label>Patient Name *</label><input id="bookingName" required></div>
+<div class="form-group"><label>Age *</label><input id="bookingAge" type="number" min="1" max="120" required></div>
+
+<div class="form-group"><label>Gender *</label>
+<select id="bookingGender" required>
+<option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option>
+</select></div>
+
+<div class="form-group"><label>Phone *</label><input id="bookingPhone" type="tel" required></div>
+
+<div class="form-group"><label>Blood Group</label>
+<select id="bookingBlood">
+<option>Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+</select></div>
+
+<div class="form-group"><label>Department *</label><select id="bookingDepartment" required onchange="updateDoctorOptions()"></select></div>
+
+<div class="form-group full"><label>Select Doctor *</label><select id="bookingDoctor" required></select></div>
+
+<div class="form-group"><label>Appointment Date *</label><input id="bookingDate" type="date" required></div>
+
+<div class="form-group"><label>Appointment Time *</label>
+<select id="bookingTime" required>
+<option value="">Select Time</option>
+<option>09:00 AM</option><option>09:30 AM</option><option>10:00 AM</option>
+<option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option>
+<option>12:00 PM</option><option>12:30 PM</option><option>02:00 PM</option>
+<option>02:30 PM</option><option>03:00 PM</option><option>03:30 PM</option><option>04:00 PM</option>
+</select></div>
+
+<div class="form-group full"><label>Medical History / Symptoms</label><textarea id="bookingHistory" rows="3"></textarea></div>
+<div class="form-group full"><label>Address</label><textarea id="bookingAddress" rows="2"></textarea></div>
+
+</div>
+<button class="primary" type="submit" style="width:100%">Confirm Appointment</button>
+</form>
+</div>
+</div>
+
+<!-- PATIENT PROFILE MODAL -->
+<div class="modal" id="patientModal">
+<div class="modal-box">
+<div class="modal-header"><h2>Patient Details</h2><button class="close" onclick="closeModal('patientModal')">×</button></div>
+<div id="patientDetails"></div>
+</div>
+</div>
+
+<script>
+const departments=[
+{name:"Emergency",waiting:18,capacity:30,wait:25},
+{name:"Cardiology",waiting:12,capacity:25,wait:35},
+{name:"Orthopedics",waiting:8,capacity:20,wait:20},
+{name:"Neurology",waiting:6,capacity:20,wait:30},
+{name:"Pediatrics",waiting:14,capacity:25,wait:40},
+{name:"General Medicine",waiting:22,capacity:35,wait:45},
+{name:"Dermatology",waiting:5,capacity:20,wait:15},
+{name:"ENT",waiting:9,capacity:20,wait:25}
+];
+
+const wards=[
+{name:"General Ward",total:120,occupied:87},
+{name:"ICU",total:30,occupied:25},
+{name:"Private Rooms",total:50,occupied:32},
+{name:"Emergency Beds",total:25,occupied:17},
+{name:"Pediatric Ward",total:40,occupied:21},
+{name:"Maternity Ward",total:35,occupied:24}
+];
+
+const doctors=[
+{name:"Dr. Rajesh Sharma",department:"Cardiology",time:"09:00 AM - 01:00 PM",days:"Mon - Sat"},
+{name:"Dr. Priya Verma",department:"General Medicine",time:"09:00 AM - 02:00 PM",days:"Mon - Sat"},
+{name:"Dr. Amit Singh",department:"Orthopedics",time:"10:00 AM - 02:00 PM",days:"Mon - Fri"},
+{name:"Dr. Neha Gupta",department:"Pediatrics",time:"09:00 AM - 01:00 PM",days:"Mon - Sat"},
+{name:"Dr. Arjun Mehta",department:"Neurology",time:"02:00 PM - 05:00 PM",days:"Mon - Fri"},
+{name:"Dr. Simran Kaur",department:"Dermatology",time:"10:00 AM - 01:00 PM",days:"Tue - Sat"},
+{name:"Dr. Rahul Yadav",department:"ENT",time:"02:00 PM - 05:00 PM",days:"Mon - Sat"},
+{name:"Dr. Kavita Rao",department:"Emergency",time:"24 Hours",days:"All Days"}
+];
+
+const firstNames=["Aarav","Vivaan","Aditya","Arjun","Rohan","Rahul","Aman","Karan","Ananya","Priya","Neha","Simran","Pooja","Sneha","Ishita","Kavya","Sahil","Nikhil","Deepak","Manish","Riya","Sanya","Tanya","Meera","Vikas","Ravi","Mohit","Abhishek","Shivam","Ayush","Harsh","Yash","Ankit","Akash","Divya","Naina","Aditi","Sakshi","Shreya","Komal","Varun","Saurabh","Tarun","Gaurav","Isha","Manya","Ansh","Dev"];
+const lastNames=["Sharma","Verma","Singh","Gupta","Yadav","Kumar","Mishra","Pandey","Agarwal","Jain","Chauhan","Srivastava","Tiwari","Malhotra","Saxena","Rao","Mehta","Kapoor"];
+const bloodGroups=["A+","A-","B+","B-","O+","O-","AB+","AB-"];
+
+const patients=[];
+const appointments=[];
+let appointmentCounter=35;
+
+function randomItem(array){return array[Math.floor(Math.random()*array.length)]}
+function randomPhone(){return "98"+String(Math.floor(10000000+Math.random()*89999999))}
+
+function makePatient(index){
+const department=randomItem(departments).name;
+const first=randomItem(firstNames);
+return{
+id:"PT-"+String(1001+index),
+name:first+" "+randomItem(lastNames),
+age:Math.floor(Math.random()*70)+5,
+gender:Math.random()>.5?"Male":"Female",
+phone:randomPhone(),
+email:first.toLowerCase()+index+"@example.com",
+blood:randomItem(bloodGroups),
+department,
+doctor:randomItem(doctors.filter(d=>d.department===department))?.name||"Dr. Kavita Rao",
+address:"Lucknow, Uttar Pradesh",
+history:"Routine hospital consultation",
+status:randomItem(["Registered","Under Treatment","Discharged"])
+};
+}
+
+/* Create 50 demo patients */
+for(let i=0;i<50;i++)patients.push(makePatient(i));
+
+/* Create 34 pre-booked appointments */
+function generateInitialAppointments(){
+const today=new Date();
+today.setHours(0,0,0,0);
+const slots=["09:00 AM","09:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","12:30 PM","02:00 PM","02:30 PM","03:00 PM","03:30 PM","04:00 PM"];
+const usedSlots=new Set();
+
+for(let i=0;i<34;i++){
+const patient=patients[i];
+const doctor=doctors.find(d=>d.department===patient.department)||doctors[0];
+const dayOffset=Math.floor(i/12);
+const dateObj=new Date(today);
+dateObj.setDate(today.getDate()+dayOffset);
+const date=dateObj.getFullYear()+"-"+String(dateObj.getMonth()+1).padStart(2,"0")+"-"+String(dateObj.getDate()).padStart(2,"0");
+
+let slotIndex=i%slots.length;
+let slot=slots[slotIndex];
+let key=doctor.name+"_"+date+"_"+slot;
+
+while(usedSlots.has(key)){
+slotIndex=(slotIndex+1)%slots.length;
+slot=slots[slotIndex];
+key=doctor.name+"_"+date+"_"+slot;
+}
+usedSlots.add(key);
+
+appointments.push({
+id:"APT-"+String(i+1).padStart(4,"0"),
+patientId:patient.id,
+patientName:patient.name,
+doctor:doctor.name,
+department:doctor.department,
+date,
+time:slot
+});
+}
+}
+generateInitialAppointments();
+
+function showPage(page,button){
+document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+else document.querySelectorAll(".nav-btn").forEach(b=>{
+if(b.getAttribute("onclick").includes("'"+page+"'"))b.classList.add("active");
+});
+const titles={dashboard:"Hospital Dashboard",patients:"Patient Management",appointments:"Appointment Management",departments:"Department Crowd Monitor",beds:"Bed Availability",doctors:"Doctors & OPD Schedule"};
+document.getElementById("pageTitle").textContent=titles[page];
+}
+
+function crowdStatus(d){
+const p=d.waiting/d.capacity*100;
+return p>=70?"High":p>=40?"Moderate":"Low";
+}
+function crowdClass(s){return s==="High"?"high":s==="Moderate"?"medium":"low"}
+
+function renderDepartments(){
+const html=departments.map(d=>{
+const p=Math.min(100,Math.round(d.waiting/d.capacity*100));
+const status=crowdStatus(d);
+return `<div class="department-card">
+<div class="department-head"><strong>${d.name}</strong><span>${d.waiting} waiting · ${d.wait} min</span></div>
+<div class="progress"><div class="progress-fill ${crowdClass(status)}" style="width:${p}%"></div></div>
+<div class="department-head" style="margin-top:7px"><small>${p}% queue capacity</small>
+<span class="badge ${status==="High"?"red-badge":status==="Moderate"?"orange-badge":"green-badge"}">${status} Crowd</span></div>
+</div>`;
+}).join("");
+
+document.getElementById("dashboardDepartments").innerHTML=html;
+document.getElementById("allDepartments").innerHTML=html;
+const total=departments.reduce((s,d)=>s+d.waiting,0);
+document.getElementById("totalWaiting").textContent=total;
+document.getElementById("departmentWaiting").textContent=total;
+document.getElementById("departmentCount").textContent=departments.length;
+document.getElementById("highCrowdCount").textContent=departments.filter(d=>crowdStatus(d)==="High").length;
+document.getElementById("lowCrowdCount").textContent=departments.filter(d=>crowdStatus(d)==="Low").length;
+}
+
+function renderBeds(){
+const html=wards.map(w=>{
+const available=w.total-w.occupied;
+const p=Math.round(w.occupied/w.total*100);
+return `<div class="bed-row"><div><strong>${w.name}</strong><div class="occupied">${w.occupied} occupied of ${w.total}</div>
+<div class="progress" style="width:180px;margin-top:8px"><div class="progress-fill ${p>=85?"high":"low"}" style="width:${p}%"></div></div>
+</div><div style="text-align:right"><div class="bed-number available">${available}</div><small>Available</small></div></div>`;
+}).join("");
+
+document.getElementById("dashboardBeds").innerHTML=html;
+document.getElementById("allBeds").innerHTML=html;
+const total=wards.reduce((s,w)=>s+w.total,0);
+const occupied=wards.reduce((s,w)=>s+w.occupied,0);
+document.getElementById("totalAvailableBeds").textContent=total-occupied;
+document.getElementById("bedTotal").textContent=total;
+document.getElementById("bedOccupied").textContent=occupied;
+document.getElementById("bedAvailable").textContent=total-occupied;
+document.getElementById("bedOccupancy").textContent=Math.round(occupied/total*100)+"%";
+}
+
+function renderDoctors(){
+const html=doctors.map(d=>`<div class="doctor-card">
+<div class="avatar">${d.name.split(" ")[1]?.charAt(0)||"D"}</div>
+<div class="doctor-info"><strong>${d.name}</strong><p>${d.department} · ${d.days}</p></div>
+<div class="time">${d.time}<div style="margin-top:5px;color:#64748b;font-weight:normal">OPD Sitting Time</div></div>
+</div>`).join("");
+document.getElementById("dashboardDoctors").innerHTML=html;
+document.getElementById("allDoctors").innerHTML=html;
+}
+
+function renderPatients(){
+const search=document.getElementById("patientSearch").value.toLowerCase();
+const filtered=patients.filter(p=>p.name.toLowerCase().includes(search)||p.id.toLowerCase().includes(search));
+document.getElementById("patientsTable").innerHTML=filtered.map(p=>`
+<tr class="patient-row" onclick="openPatient('${p.id}')">
+<td>${p.id}</td><td><strong>${p.name}</strong></td><td>${p.age}</td><td>${p.gender}</td><td>${p.department}</td><td>${p.phone}</td>
+</tr>`).join("");
+}
+
+function renderRecentPatients(){
+document.getElementById("recentPatients").innerHTML=patients.slice(0,6).map(p=>`
+<tr class="patient-row" onclick="openPatient('${p.id}')">
+<td>${p.id}</td><td>${p.name}</td><td>${p.department}</td><td>${p.age}</td><td><span class="badge">${p.status}</span></td>
+</tr>`).join("");
+}
+
+function openPatient(id){
+const p=patients.find(x=>x.id===id);
+if(!p)return;
+const history=appointments.filter(a=>a.patientId===p.id);
+
+document.getElementById("patientDetails").innerHTML=`
+<div style="margin-bottom:20px"><h2>${p.name}</h2><p style="color:#64748b;margin-top:7px">${p.id}</p></div>
+<div class="detail-grid">
+<div class="detail-item"><small>Age</small><strong>${p.age} years</strong></div>
+<div class="detail-item"><small>Gender</small><strong>${p.gender}</strong></div>
+<div class="detail-item"><small>Blood Group</small><strong>${p.blood}</strong></div>
+<div class="detail-item"><small>Phone</small><strong>${p.phone}</strong></div>
+<div class="detail-item"><small>Email</small><strong>${p.email}</strong></div>
+<div class="detail-item"><small>Department</small><strong>${p.department}</strong></div>
+<div class="detail-item"><small>Doctor</small><strong>${p.doctor}</strong></div>
+<div class="detail-item"><small>Status</small><strong>${p.status}</strong></div>
+<div class="detail-item full"><small>Medical History</small><strong>${p.history}</strong></div>
+<div class="detail-item full"><small>Address</small><strong>${p.address}</strong></div>
+</div>
+<h3 style="margin:22px 0 12px">Appointments (${history.length})</h3>
+${history.length?history.map(a=>`<div class="bed-row"><div><strong>${a.doctor}</strong><div class="occupied">${a.department}</div></div><div style="text-align:right"><strong>${a.date}</strong><div class="occupied">${a.time}</div></div></div>`).join(""):"<p style='color:#64748b'>No appointments recorded.</p>"}
+`;
+document.getElementById("patientModal").classList.add("show");
+}
+
+function renderAppointments(){
+document.getElementById("appointmentsTable").innerHTML=appointments.map(a=>`
+<tr><td>${a.id}</td><td>${a.patientName}</td><td>${a.doctor}</td><td>${a.department}</td><td>${a.date}</td><td>${a.time}</td><td><span class="badge green-badge">Scheduled</span></td></tr>
+`).join("");
+document.getElementById("totalAppointments").textContent=appointments.length;
+}
+
+function openAppointmentModal(){document.getElementById("appointmentModal").classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+
+function updateDoctorOptions(){
+const dept=document.getElementById("bookingDepartment").value;
+const list=doctors.filter(d=>d.department===dept);
+document.getElementById("bookingDoctor").innerHTML=list.map(d=>`<option value="${d.name}">${d.name} — ${d.time}</option>`).join("");
+}
+
+function initializeBookingForm(){
+document.getElementById("bookingDepartment").innerHTML=departments.map(d=>`<option value="${d.name}">${d.name}</option>`).join("");
+updateDoctorOptions();
+const now=new Date();
+const localToday=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().split("T")[0];
+document.getElementById("bookingDate").min=localToday;
+document.getElementById("bookingDate").value=localToday;
+}
+
+document.getElementById("appointmentForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const name=document.getElementById("bookingName").value.trim();
+const age=Number(document.getElementById("bookingAge").value);
+const gender=document.getElementById("bookingGender").value;
+const phone=document.getElementById("bookingPhone").value.trim();
+const blood=document.getElementById("bookingBlood").value;
+const department=document.getElementById("bookingDepartment").value;
+const doctor=document.getElementById("bookingDoctor").value;
+const date=document.getElementById("bookingDate").value;
+const time=document.getElementById("bookingTime").value;
+const history=document.getElementById("bookingHistory").value.trim();
+const address=document.getElementById("bookingAddress").value.trim();
+
+const selectedDate=new Date(date+"T00:00:00");
+const today=new Date();
+today.setHours(0,0,0,0);
+if(selectedDate<today){alert("Please select today or a future date.");return}
+
+const conflict=appointments.some(a=>a.doctor===doctor&&a.date===date&&a.time===time);
+if(conflict){alert("This doctor already has an appointment at that time. Please select another time.");return}
+
+const patientId="PT-"+String(1001+patients.length);
+const patient={id:patientId,name,age,gender,phone,email:"Not provided",blood,department,doctor,address:address||"Not provided",history:history||"Not provided",status:"Registered"};
+patients.unshift(patient);
+
+appointments.push({
+id:"APT-"+String(appointmentCounter++).padStart(4,"0"),
+patientId,patientName:name,doctor,department,date,time
+});
+
+renderAll();
+closeModal("appointmentModal");
+this.reset();
+initializeBookingForm();
+alert("Appointment booked successfully!");
+showPage("appointments");
+});
+
+function renderAll(){
+document.getElementById("totalPatients").textContent=patients.length;
+renderDepartments();
+renderBeds();
+renderDoctors();
+renderPatients();
+renderRecentPatients();
+renderAppointments();
+}
+
+document.getElementById("currentDate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+initializeBookingForm();
+renderAll();
+</script>
+</body>
+</html>
